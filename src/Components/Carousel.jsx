@@ -1,18 +1,116 @@
-import React from "react";
-import image1 from "../Assets/image1.webp";
-import image2 from "../Assets/image2.webp";
-import image3 from "../Assets/image3.webp";
-import image4 from "../Assets/image4.webp";
-import image5 from "../Assets/image5.webp";
+import { useState, useEffect, useRef } from "react";
+import Image1 from "../Assets/Image1.webp";
+import Image2 from "../Assets/Image2.webp";
+import Image3 from "../Assets/Image3.webp";
+import Image4 from "../Assets/Image4.webp";
+import ChevronLeft from "../Icons/ChevronLeft";
+import ChevronRight from "../Icons/ChevronRight";
 
-let imagesArray = [image1, image2, image3, image4, image5];
+let imagesArray = [Image1, Image2, Image3, Image4];
+
 const Carousel = () => {
+  const [index, setIndex] = useState(0);
 
-    return (
-        <div className="w-screen h-[50vh]">
-            <img className="h-full w-full" src={imagesArray[0]} alt="" />
-        </div>
-    )
+  const timerId = useRef(null);
+
+  const handleRightButton = () => {
+    setIndex((preIndex) => {
+      if (preIndex == imagesArray.length - 1) {
+        return 0;
+      } else {
+        return preIndex + 1;
+      }
+    });
+    startInterval();
+  };
+
+  const handleLeftButton = () => {
+    setIndex((preIndex) => {
+      if (preIndex == 0) {
+        return imagesArray.length - 1;
+      } else {
+        return preIndex - 1;
+      }
+    });
+    startInterval();
+  };
+
+  const handleIndicatorButton = (idx) => {
+    setIndex(() => idx);
+    startInterval();
+  };
+
+  function startInterval() {
+    if (timerId.current) {
+      // console.log("old Timer removed", timerId.current);
+      clearInterval(timerId.current);
+    }
+    // console.log("Timer start");
+    timerId.current = setInterval(function () {
+      setIndex((preIndex) => {
+        if (preIndex == imagesArray.length - 1) {
+          return 0;
+        } else {
+          return preIndex + 1;
+        }
+      });
+    }, 3000);
+  }
+
+  function handleMouseEnter() {
+    if (timerId.current) {
+      clearInterval(timerId.current);
+    }
+  }
+
+  function handleMouseLeave() {
+    startInterval();
+  }
+
+  useEffect(() => {
+    startInterval();
+  }, []);
+
+  return (
+    <div
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className="w-screen h-[50vh] relative"
+    >
+      <img className="h-full w-full" src={imagesArray[index]} alt="" />
+      <div
+        onClick={handleLeftButton}
+        className="absolute top-[50%] bg-white p-2 rounded-md"
+      >
+        <ChevronLeft />
+      </div>
+      <div
+        onClick={handleRightButton}
+        className="absolute top-[50%] right-0 bg-white p-2 rounded-md"
+      >
+        <ChevronRight />
+      </div>
+      <div
+        style={{ backgroundColor: "rgba(0,0,0,0.3)" }}
+        className="absolute bottom-[5%] right-[50%] p-1 rounded-xl flex "
+      >
+        {imagesArray.map(function (image, idx) {
+          const notSelected =
+            "h-3 w-3 border-[0.5px] border-white m-1 rounded-2xl";
+          const selected =
+            "h-3 w-3 border-[0.5px]  border-white m-1 rounded-2xl bg-white";
+          return (
+            <div
+              onClick={() => {
+                handleIndicatorButton(idx);
+              }}
+              className={index == idx ? selected : notSelected}
+            ></div>
+          );
+        })}
+      </div>
+    </div>
+  );
 };
 
 export default Carousel;
