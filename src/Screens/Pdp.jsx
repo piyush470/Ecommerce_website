@@ -6,14 +6,18 @@ import Cart from "../Icons/Cart";
 import Wishlist from "../Icons/Wishlist";
 import PdpReviews from "../Components/PdpReviews";
 import useCart from "../Hooks/useCart";
+import useWishlist from "../Hooks/useWishlist";
 
 const Pdp = () => {
   const [productData, setProductData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [mainImage, setMainImage] = useState(null);
+  const { isProductInWishlist, handleWishlist } = useWishlist(productData);
 
-  const {isProductInCart, handleCart} = useCart(productData);
-  const {id} = useParams();
+  const { isProductInCart, handleCart } = useCart(productData);
+
+  const { id } = useParams();
+
   async function getData() {
     try {
       setLoading(true);
@@ -195,9 +199,17 @@ const Pdp = () => {
                     {isProductInCart ? "Remove from Cart" : "Add to Cart"}
                   </button>
 
-                  <button className="flex items-center justify-center gap-2 rounded-xl bg-red-500 px-5 py-4 text-sm font-semibold text-white transition hover:bg-pink-600">
-                    <Wishlist />
-                    Add to Wishlist
+                  <button
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      handleWishlist();
+                    }}
+                    className={`flex items-center justify-center gap-2 rounded-xl ${isProductInWishlist ? "bg-red-500" : "bg-black"} px-5 py-4 text-sm font-semibold text-white transition `}
+                  >
+                    <Wishlist fill={isProductInWishlist ? "black" : "red"} />
+                    {isProductInWishlist
+                      ? "Remove from Wishlist"
+                      : "Add to Wishlist"}
                   </button>
                 </div>
 
